@@ -1,3 +1,4 @@
+//Purpose: Poori app ka common HTTP client. Har error ko ek hi shape mein badalta hai (message, status, errors), taaki components ko Axios ke internals na dekhne padein.
 import axios from "axios";
 
 const api = axios.create({
@@ -7,18 +8,18 @@ const api = axios.create({
   headers: { "Content-Type": "application/json" },
 });
 
-api.interceptors.response.use(//Interceptor ek function hai jo Axios ke request ya response ko beech mein check/modify kar sakta hai.
+api.interceptors.response.use(
   (response) => response,
   (error) => {
     const message =
-     error.response?.data?.message || //: Agar server ne error response bheja hai toh uska message lo.
-      (error.request //Request gayi, lekin response nahi mila.
+      error.response?.data?.message ||
+      (error.request
         ? "Cannot reach the server. Check your connection."
         : "Something went wrong. Please try again.");
-
     const normalized = new Error(message);
-    normalized.status = error.response?.status ?? 0; //?? 0 ka matlab: status undefined/null hai toh 0 use karo.
-    // return Promise.reject(normalized);/Promise.reject(normalized) error ko aage .catch() tak bhejta hai.
+    normalized.status = error.response?.status ?? 0;
+    normalized.errors = error.response?.data?.errors ?? [];
+    return Promise.reject(normalized);
   }
 );
 

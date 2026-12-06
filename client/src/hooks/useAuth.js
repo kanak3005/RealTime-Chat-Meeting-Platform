@@ -1,15 +1,11 @@
-//Purpose: Abhi sirf stub hai. Hamesha mockUser ko logged-in dikhata hai, aur logout home page par bhej deta hai. Phase 3 mein ye file asli AuthContext se replace hogi, lekin components mein const { user, logout } = useAuth() wahi rahega.
-import { useCallback, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
-import { mockUser } from "../mock/mockData";
+//Purpose: AuthContext ko padhta hai. Components mein const { user, logout } = useAuth() wahi rahta hai, bas ab data asli backend se aata hai. AuthProvider ke bahar use karoge to turant error aayega, taaki galti chhup na jaye.
+import { useContext } from "react";
+import { AuthContext } from "../context/authContext.js";
 
 export default function useAuth() {
-  const navigate = useNavigate();
-
-  const logout = useCallback(() => navigate("/"), [navigate]);
-
-  return useMemo(
-    () => ({ user: mockUser, isAuthenticated: true, logout }),
-    [logout]
-  );
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error("useAuth must be used inside <AuthProvider>");
+  }
+  return context;
 }

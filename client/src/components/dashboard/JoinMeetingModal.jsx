@@ -1,5 +1,6 @@
-//Purpose: "Join with code" popup. Abhi ye sirf code ka format check karta hai (abc-defg-hij). abcdefghij type karo to dashes khud lag jate hain (normalizeMeetingCode). Sahi hone par modal band hota hai aur info toast aata hai. Asli join Phase 3 aur 5 mein judega.
+//Purpose: "Join with code" popup. Pehle code ka format check (abc-defg-hij, abcdefghij type karo to dashes khud lagte hain), phir asli join call. Server ke errors (404, ended, full, host ne start nahi kiya) input ke neeche inline dikhte hain. Success par onJoined se parent list refresh kar sakta hai. Video room Phase 5/6 mein aayega.
 import { useState } from "react";
+import { meetingsApi } from "../../api/meetings.api";
 import useToast from "../../hooks/useToast.js";
 import {
   isValidMeetingCode,
@@ -9,34 +10,42 @@ import Button from "../ui/Button.jsx";
 import Input from "../ui/Input.jsx";
 import Modal from "../ui/Modal.jsx";
 
-function JoinMeetingForm({ onClose }) {
+function JoinMeetingForm({ onClose, onJoined }) {
   const toast = useToast();
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   const handleChange = (event) => {
     setCode(event.target.value);
     setError("");
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-
     if (!code.trim()) {
       setError("Meeting code is required");
       return;
     }
-
     const normalized = normalizeMeetingCode(code);
     if (!isValidMeetingCode(normalized)) {
       setError("Enter a code like abc-defg-hij");
       return;
     }
 
-    onClose();
-    toast.info(
-      `Code ${normalized} looks good. The meeting room arrives in a later phase.`
-    );
+    setSubmitting(true);
+    setError("");
+    try {
+      const meeting = await meetingsApi.join(normalized);
+      onJoined?.(meeting);
+      onClose();
+      toast.success(
+        `You joined "${meeting.title}". The video room arrives in a later phase.`
+      );
+    } catch (err) {
+      setError(err.message);
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -54,12 +63,11 @@ function JoinMeetingForm({ onClose }) {
         spellCheck={false}
         data-autofocus
       />
-
       <div className="flex justify-end gap-3 pt-2">
         <Button variant="ghost" onClick={onClose}>
           Cancel
         </Button>
-        <Button type="submit" variant="secondary">
+        <Button type="submit" variant="secondary" loading={submitting}>
           Join meeting
         </Button>
       </div>
@@ -67,7 +75,7 @@ function JoinMeetingForm({ onClose }) {
   );
 }
 
-export default function JoinMeetingModal({ open, onClose }) {
+export default function JoinMeetingModal({ open, onClose, onJoined }) {
   return (
     <Modal
       open={open}
@@ -75,7 +83,7 @@ export default function JoinMeetingModal({ open, onClose }) {
       title="Join with a code"
       description="Enter the meeting code someone shared with you."
     >
-      <JoinMeetingForm onClose={onClose} />
+      <JoinMeetingForm onClose={onClose} onJoined={onJoined} />
     </Modal>
   );
 }

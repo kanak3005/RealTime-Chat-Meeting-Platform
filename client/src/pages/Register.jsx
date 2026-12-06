@@ -1,14 +1,17 @@
-//Purpose: Sign-up form: naam, email, password. Login jaisi hi structure hai, bas teen fields aur validateRegisterForm. Password ke neeche hint hai ("At least 8 characters"), jo error aane par error message se replace ho jata hai (Input ka kaam).
+//Purpose: Sign-up form: naam, email, password. Login jaisa structure. Server ka 409 ("email already in use") seedha email field ke neeche dikhta hai, baaki validation errors unki apni fields par. Success par GuestRoute user ko dashboard bhej deta hai.
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import Button from "../components/ui/Button.jsx";
 import Input from "../components/ui/Input.jsx";
+import useAuth from "../hooks/useAuth.js";
 import useToast from "../hooks/useToast.js";
-import { sleep } from "../utils/sleep";
+import { splitApiError } from "../utils/apiErrors";
 import { hasErrors, validateRegisterForm } from "../utils/validation";
 
+const FIELDS = ["name", "email", "password"];
+
 export default function Register() {
-  const navigate = useNavigate();
+  const { register } = useAuth();
   const toast = useToast();
   const [values, setValues] = useState({ name: "", email: "", password: "" });
   const [errors, setErrors] = useState({});
@@ -23,20 +26,23 @@ export default function Register() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-
     const found = validateRegisterForm(values);
     setErrors(found);
     if (hasErrors(found)) return;
 
     setSubmitting(true);
     setSubmitError("");
-
     try {
-      await sleep(700);
-      navigate("/dashboard");
+      await register(values);
       toast.success("Account created. Welcome to MeetSphere");
     } catch (error) {
-      setSubmitError(error.message);
+      if (error.status === 409) {
+        setErrors({ email: error.message });
+      } else {
+        const { fieldErrors, formError } = splitApiError(error, FIELDS);
+        setErrors(fieldErrors);
+        setSubmitError(formError);
+      }
       setSubmitting(false);
     }
   };
@@ -60,7 +66,6 @@ export default function Register() {
           placeholder="Kanak Sharma"
           autoComplete="name"
         />
-
         <Input
           label="Email"
           name="email"
@@ -71,7 +76,6 @@ export default function Register() {
           placeholder="you@example.com"
           autoComplete="email"
         />
-
         <Input
           label="Password"
           name="password"
@@ -83,7 +87,6 @@ export default function Register() {
           placeholder="Choose a password"
           autoComplete="new-password"
         />
-
         {submitError && (
           <p
             role="alert"
@@ -92,16 +95,10 @@ export default function Register() {
             {submitError}
           </p>
         )}
-
         <Button type="submit" loading={submitting} className="w-full">
           Create account
         </Button>
       </form>
-
-      <p className="mt-4 rounded-xl bg-cream px-3 py-2 text-xs text-charcoal/70">
-        Demo mode: no account is saved yet. The backend arrives in the next
-        phases.
-      </p>
 
       <p className="mt-6 text-center text-sm text-charcoal/70">
         Already have an account?{" "}

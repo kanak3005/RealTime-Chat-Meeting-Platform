@@ -1,4 +1,4 @@
-//Purpose: Logged-in pages ka frame. Upar Navbar, left mein Sidebar, beech mein page (<Outlet />), aur dono modals. Sab handlers useCallback mein hain aur context value useMemo mein, taaki kuch badalne par bacche pages bekaar mein re-render na ho. Phase 3 mein ProtectedRoute isi layout ko wrap karega, is file mein kuch nahi badlega.
+//Purpose: Logged-in pages ka frame. Upar Navbar, left mein Sidebar, beech mein page (<Outlet />), aur dono modals. Sab handlers useCallback mein hain aur context value useMemo mein, taaki kuch badalne par bacche pages bekaar mein re-render na ho. refreshKey yahin rehta hai: Create ya Join safal hone par refresh() usse badhata hai, aur dono lists (Dashboard, Meetings) dobara fetch karti hain. Login guard ProtectedRoute (AppRoutes mein) lagata hai, is file mein nahi.
 import { useCallback, useMemo, useState } from "react";
 import { Outlet } from "react-router-dom";
 import CreateMeetingModal from "../components/dashboard/CreateMeetingModal.jsx";
@@ -26,10 +26,8 @@ export default function DashboardLayout() {
   return (
     <div className="min-h-dvh">
       <Navbar onMenuClick={openSidebar} />
-
       <div className="flex">
         <Sidebar open={sidebarOpen} onClose={closeSidebar} />
-
         <main className="min-w-0 flex-1 p-4 sm:p-6">
           <div className="mx-auto max-w-6xl">
             <Outlet context={outletContext} />
@@ -42,7 +40,11 @@ export default function DashboardLayout() {
         onClose={closeModal}
         onCreated={refresh}
       />
-      <JoinMeetingModal open={modal === "join"} onClose={closeModal} />
+      <JoinMeetingModal
+        open={modal === "join"}
+        onClose={closeModal}
+        onJoined={refresh}
+      />
     </div>
   );
 }

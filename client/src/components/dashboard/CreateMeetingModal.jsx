@@ -3,19 +3,20 @@
 // Validation utils/validation.js se aati hai. Server error modal ke andar inline dikhta hai,
 //  kyunki toast modal ke peeche chhup jata. Success par modal band hota hai aur uske baad toast aata hai.
 
-
 import { useState } from "react";
-import { meetingsApi } from "../../mock/mockApi";
+import { meetingsApi } from "../../api/meetings.api";
 import useToast from "../../hooks/useToast.js";
+import { splitApiError } from "../../utils/apiErrors";
 import { hasErrors, validateMeetingTitle } from "../../utils/validation";
 import Button from "../ui/Button.jsx";
 import Input from "../ui/Input.jsx";
 import Modal from "../ui/Modal.jsx";
 
+const FIELDS = ["title", "scheduledAt"];
+
 function validate({ title, scheduledAt }) {
   const errors = {};
   const titleError = validateMeetingTitle(title);
-
   if (titleError) errors.title = titleError;
   if (scheduledAt && new Date(scheduledAt) <= new Date()) {
     errors.scheduledAt = "Pick a time in the future";
@@ -38,14 +39,12 @@ function CreateMeetingForm({ onClose, onCreated }) {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-
     const found = validate(values);
     setErrors(found);
     if (hasErrors(found)) return;
 
     setSubmitting(true);
     setSubmitError("");
-
     try {
       const meeting = await meetingsApi.create({
         title: values.title,
@@ -53,7 +52,6 @@ function CreateMeetingForm({ onClose, onCreated }) {
           ? new Date(values.scheduledAt).toISOString()
           : undefined,
       });
-
       onCreated?.(meeting);
       onClose();
       toast.success(
@@ -62,7 +60,9 @@ function CreateMeetingForm({ onClose, onCreated }) {
           : "Meeting scheduled"
       );
     } catch (error) {
-      setSubmitError(error.message);
+      const { fieldErrors, formError } = splitApiError(error, FIELDS);
+      setErrors(fieldErrors);
+      setSubmitError(formError);
       setSubmitting(false);
     }
   };
@@ -80,7 +80,6 @@ function CreateMeetingForm({ onClose, onCreated }) {
         autoComplete="off"
         data-autofocus
       />
-
       <Input
         label="Schedule for later (optional)"
         name="scheduledAt"
@@ -90,7 +89,6 @@ function CreateMeetingForm({ onClose, onCreated }) {
         error={errors.scheduledAt}
         hint="Leave empty to start the meeting right now"
       />
-
       {submitError && (
         <p
           role="alert"
@@ -99,7 +97,6 @@ function CreateMeetingForm({ onClose, onCreated }) {
           {submitError}
         </p>
       )}
-
       <div className="flex justify-end gap-3 pt-2">
         <Button variant="ghost" onClick={onClose}>
           Cancel

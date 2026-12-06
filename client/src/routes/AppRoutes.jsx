@@ -1,4 +1,4 @@
-//Purpose: Poori app ka route map, ek hi jagah. Teen layout groups hain (Public, Auth, Dashboard), /system-check ka alag page, aur sabse neeche * jo baaki sab URLs par 404 dikhata hai. Phase 3 mein ProtectedRoute isi file mein Dashboard group ko wrap karega.
+//Purpose: Poori app ka route map, ek hi jagah. GuestRoute login/register ko logged-in users se bachata hai, ProtectedRoute dashboard ko logged-out users se. Dono bina path wale layout routes hain, jo sirf <Outlet /> render karte hain. Landing, /system-check aur 404 sabke liye khule hain.
 import { Route, Routes } from "react-router-dom";
 import AuthLayout from "../layouts/AuthLayout.jsx";
 import DashboardLayout from "../layouts/DashboardLayout.jsx";
@@ -11,6 +11,8 @@ import NotFound from "../pages/NotFound.jsx";
 import Profile from "../pages/Profile.jsx";
 import Register from "../pages/Register.jsx";
 import SystemCheck from "../pages/SystemCheck.jsx";
+import GuestRoute from "./GuestRoute.jsx";
+import ProtectedRoute from "./ProtectedRoute.jsx";
 
 export default function AppRoutes() {
   return (
@@ -19,15 +21,19 @@ export default function AppRoutes() {
         <Route path="/" element={<Landing />} />
       </Route>
 
-      <Route element={<AuthLayout />}>
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
+      <Route element={<GuestRoute />}>
+        <Route element={<AuthLayout />}>
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+        </Route>
       </Route>
 
-      <Route path="/dashboard" element={<DashboardLayout />}>
-        <Route index element={<Dashboard />} />
-        <Route path="meetings" element={<Meetings />} />
-        <Route path="profile" element={<Profile />} />
+      <Route element={<ProtectedRoute />}>
+        <Route path="/dashboard" element={<DashboardLayout />}>
+          <Route index element={<Dashboard />} />
+          <Route path="meetings" element={<Meetings />} />
+          <Route path="profile" element={<Profile />} />
+        </Route>
       </Route>
 
       <Route path="/system-check" element={<SystemCheck />} />

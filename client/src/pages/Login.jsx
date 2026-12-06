@@ -1,14 +1,17 @@
-// /Purpose: Login form. Email aur password validate hote hain (validateLoginForm), phir 0.7 sec ka nakli delay, phir /dashboard. Har field ka error uske neeche dikhta hai, aur server wala error form ke upar inline.
+//Purpose: Login form. Pehle local validation (validateLoginForm), phir useAuth().login se asli backend call. Server ke field errors (errors[{field,message}]) us field ke neeche dikhte hain, baaki errors form ke upar. Success par navigate() nahi hota, kyunki user set hote hi GuestRoute khud redirect kar deta hai.
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import Button from "../components/ui/Button.jsx";
 import Input from "../components/ui/Input.jsx";
+import useAuth from "../hooks/useAuth.js";
 import useToast from "../hooks/useToast.js";
-import { sleep } from "../utils/sleep";
+import { splitApiError } from "../utils/apiErrors";
 import { hasErrors, validateLoginForm } from "../utils/validation";
 
+const FIELDS = ["email", "password"];
+
 export default function Login() {
-  const navigate = useNavigate();
+  const { login } = useAuth();
   const toast = useToast();
   const [values, setValues] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState({});
@@ -23,20 +26,19 @@ export default function Login() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-
     const found = validateLoginForm(values);
     setErrors(found);
     if (hasErrors(found)) return;
 
     setSubmitting(true);
     setSubmitError("");
-
     try {
-      await sleep(700);
-      navigate("/dashboard");
+      await login(values);
       toast.success("Welcome back");
     } catch (error) {
-      setSubmitError(error.message);
+      const { fieldErrors, formError } = splitApiError(error, FIELDS);
+      setErrors(fieldErrors);
+      setSubmitError(formError);
       setSubmitting(false);
     }
   };
@@ -59,7 +61,6 @@ export default function Login() {
           placeholder="you@example.com"
           autoComplete="email"
         />
-
         <Input
           label="Password"
           name="password"
@@ -70,7 +71,6 @@ export default function Login() {
           placeholder="Your password"
           autoComplete="current-password"
         />
-
         {submitError && (
           <p
             role="alert"
@@ -79,16 +79,10 @@ export default function Login() {
             {submitError}
           </p>
         )}
-
         <Button type="submit" loading={submitting} className="w-full">
           Log in
         </Button>
       </form>
-
-      <p className="mt-4 rounded-xl bg-cream px-3 py-2 text-xs text-charcoal/70">
-        Demo mode: any valid email and a password of 8 or more characters will
-        work until the backend is connected.
-      </p>
 
       <p className="mt-6 text-center text-sm text-charcoal/70">
         New to MeetSphere?{" "}
