@@ -1,10 +1,11 @@
-//Purpose: Poori app ka route map, ek hi jagah. GuestRoute login/register ko logged-in users se bachata hai, ProtectedRoute dashboard ko logged-out users se. Dono bina path wale layout routes hain, jo sirf <Outlet /> render karte hain. Landing, /system-check aur 404 sabke liye khule hain.
+//Purpose: Poori app ka route map, ek hi jagah. GuestRoute login/register ko logged-in users se bachata hai, ProtectedRoute dashboard ko logged-out users se. Dono bina path wale layout routes hain, jo sirf <Outlet /> render karte hain. Landing, /system-check aur 404 sabke liye khule hain. lab/media Phase 4 ka camera/mic test page hai.
 import { Route, Routes } from "react-router-dom";
 import AuthLayout from "../layouts/AuthLayout.jsx";
 import DashboardLayout from "../layouts/DashboardLayout.jsx";
 import PublicLayout from "../layouts/PublicLayout.jsx";
 import Dashboard from "../pages/Dashboard.jsx";
 import Landing from "../pages/Landing.jsx";
+import MediaTest from "../pages/lab/MediaTest.jsx";
 import Login from "../pages/Login.jsx";
 import Meetings from "../pages/Meetings.jsx";
 import NotFound from "../pages/NotFound.jsx";
@@ -33,6 +34,7 @@ export default function AppRoutes() {
           <Route index element={<Dashboard />} />
           <Route path="meetings" element={<Meetings />} />
           <Route path="profile" element={<Profile />} />
+          <Route path="lab/media" element={<MediaTest />} />
         </Route>
       </Route>
 
