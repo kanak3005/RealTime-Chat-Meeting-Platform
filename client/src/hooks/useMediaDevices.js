@@ -25,9 +25,9 @@ export default function useMediaDevices() {
     }
   }, []);
 
-  useEffect(() => {
+  useEffect(() => {//Component load hone par devices fetch karna
     if (!isMediaSupported()) return undefined;
-    refresh();
+    refresh();//Browser se available devices ki list aayegi aur devices state update ho jayegi.
     navigator.mediaDevices.addEventListener("devicechange", refresh);
     return () => {
       navigator.mediaDevices.removeEventListener("devicechange", refresh);
@@ -35,4 +35,6 @@ export default function useMediaDevices() {
   }, [refresh]);
 
   return { devices, refresh };
+// devices	- Available cameras aur microphones ki list
+// refresh  -	Devices ki list manually dobara fetch karna
 }
