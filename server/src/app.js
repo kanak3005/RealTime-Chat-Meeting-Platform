@@ -6,13 +6,12 @@ import { env } from "./config/env.js";
 import { notFound, errorHandler } from "./middlewares/error.middleware.js";
 import authRoutes from "./routes/auth.routes.js";
 import meetingRoutes from "./routes/meeting.routes.js";
-
+import livekitRoutes from "./routes/livekit.routes.js";
 export const app = express();
-
 app.use(cors({ origin: env.clientUrl, credentials: true }));
+app.use("/api/livekit/webhook", livekitRoutes);
 app.use(express.json());
 app.use(cookieParser());
-
 app.get("/api/health", (req, res) => {
   res.json({
     success: true,
@@ -23,9 +22,7 @@ app.get("/api/health", (req, res) => {
     },
   });
 });
-
 app.use("/api/auth", authRoutes);
 app.use("/api/meetings", meetingRoutes);
-
 app.use(notFound);
 app.use(errorHandler);

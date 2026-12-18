@@ -8,11 +8,6 @@ export const EVENTS = Object.freeze({
     RAISE_HAND: "meeting:raise-hand",
     REACTION: "meeting:reaction",
   },
-  WEBRTC: {
-    OFFER: "webrtc:offer",
-    ANSWER: "webrtc:answer",
-    ICE_CANDIDATE: "webrtc:ice-candidate",
-  },
   CHAT: {
     SEND: "chat:send",
     MESSAGE: "chat:message",
