@@ -1,4 +1,4 @@
-//Purpose: Poori app ka route map, ek hi jagah. GuestRoute login/register ko logged-in users se bachata hai, ProtectedRoute dashboard ko logged-out users se. Dono bina path wale layout routes hain, jo sirf <Outlet /> render karte hain. Landing, /system-check aur 404 sabke liye khule hain. lab/media aur lab/loopback Phase 4 ke learning pages hain.
+//Purpose: Poori app ka route map, ek hi jagah. GuestRoute login/register ko logged-in users se bachata hai, ProtectedRoute dashboard ko logged-out users se. Dono bina path wale layout routes hain, jo sirf <Outlet /> render karte hain. Landing, /system-check aur 404 sabke liye khule hain. lab/media, lab/loopback aur lab/room learning pages hain (Phase 4 aur 5.3).
 import { Route, Routes } from "react-router-dom";
 import AuthLayout from "../layouts/AuthLayout.jsx";
 import DashboardLayout from "../layouts/DashboardLayout.jsx";
@@ -7,6 +7,7 @@ import Dashboard from "../pages/Dashboard.jsx";
 import Landing from "../pages/Landing.jsx";
 import LoopbackDemo from "../pages/lab/LoopbackDemo.jsx";
 import MediaTest from "../pages/lab/MediaTest.jsx";
+import RoomTest from "../pages/lab/RoomTest.jsx";
 import Login from "../pages/Login.jsx";
 import Meetings from "../pages/Meetings.jsx";
 import NotFound from "../pages/NotFound.jsx";
@@ -15,21 +16,18 @@ import Register from "../pages/Register.jsx";
 import SystemCheck from "../pages/SystemCheck.jsx";
 import GuestRoute from "./GuestRoute.jsx";
 import ProtectedRoute from "./ProtectedRoute.jsx";
-
 export default function AppRoutes() {
   return (
     <Routes>
       <Route element={<PublicLayout />}>
         <Route path="/" element={<Landing />} />
       </Route>
-
       <Route element={<GuestRoute />}>
         <Route element={<AuthLayout />}>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
         </Route>
       </Route>
-
       <Route element={<ProtectedRoute />}>
         <Route path="/dashboard" element={<DashboardLayout />}>
           <Route index element={<Dashboard />} />
@@ -37,9 +35,9 @@ export default function AppRoutes() {
           <Route path="profile" element={<Profile />} />
           <Route path="lab/media" element={<MediaTest />} />
           <Route path="lab/loopback" element={<LoopbackDemo />} />
+          <Route path="lab/room" element={<RoomTest />} />
         </Route>
       </Route>
-
       <Route path="/system-check" element={<SystemCheck />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
