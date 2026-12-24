@@ -1,10 +1,11 @@
 //Purpose: Real meeting room page (/dashboard/room/:code). Flow useMeetingSession chalata hai; yahan sirf decide hota hai ki kaunsi screen dikhani hai.
 import { useNavigate, useParams } from "react-router-dom";
 import Button from "../components/ui/Button.jsx";
+import AudioRenderer from "../components/room/AudioRenderer.jsx";
 import ControlBar from "../components/room/ControlBar.jsx";
-import ParticipantGrid from "../components/room/ParticipantGrid.jsx";
 import RoomHeader from "../components/room/RoomHeader.jsx";
 import RoomMessage from "../components/room/RoomMessage.jsx";
+import RoomView from "../components/room/RoomView.jsx";
 import useMeetingSession from "../hooks/useMeetingSession.js";
 
 export default function MeetingRoom() {
@@ -77,6 +78,8 @@ export default function MeetingRoom() {
 
   return (
     <section className="flex min-h-[80dvh] flex-col gap-4">
+      <AudioRenderer participants={room.participants} />
+
       <RoomHeader
         title={meeting.title}
         code={meeting.meetingCode || code}
@@ -96,7 +99,7 @@ export default function MeetingRoom() {
       )}
 
       <div className="flex-1">
-        <ParticipantGrid participants={room.participants} />
+        <RoomView participants={room.participants} />
       </div>
 
       <ControlBar
