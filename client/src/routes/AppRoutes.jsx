@@ -8,6 +8,7 @@ import Landing from "../pages/Landing.jsx";
 import LoopbackDemo from "../pages/lab/LoopbackDemo.jsx";
 import MediaTest from "../pages/lab/MediaTest.jsx";
 import RoomTest from "../pages/lab/RoomTest.jsx";
+import MeetingRoom from "../pages/MeetingRoom.jsx";
 import Login from "../pages/Login.jsx";
 import Meetings from "../pages/Meetings.jsx";
 import NotFound from "../pages/NotFound.jsx";
@@ -36,6 +37,7 @@ export default function AppRoutes() {
           <Route path="lab/media" element={<MediaTest />} />
           <Route path="lab/loopback" element={<LoopbackDemo />} />
           <Route path="lab/room" element={<RoomTest />} />
+          <Route path="room/:code" element={<MeetingRoom />} />
         </Route>
       </Route>
       <Route path="/system-check" element={<SystemCheck />} />
