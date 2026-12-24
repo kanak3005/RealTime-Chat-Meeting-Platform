@@ -1,5 +1,5 @@
-//Purpose: Participants ko responsive grid mein dikhata hai. Columns participants ki ginti se badalte hain.
-import ParticipantTile from "../lab/ParticipantTile.jsx";
+//Purpose: Participants ke ek page ko responsive grid mein dikhata hai. Columns us page ke tiles ki ginti se badalte hain.
+import RoomTile from "./RoomTile.jsx";
 
 function columnsFor(count) {
   if (count <= 1) return "mx-auto max-w-3xl grid-cols-1";
@@ -10,11 +10,16 @@ function columnsFor(count) {
   return "grid-cols-2 md:grid-cols-3 xl:grid-cols-4";
 }
 
-export default function ParticipantGrid({ participants }) {
+export default function ParticipantGrid({ participants, pinnedId, onTogglePin }) {
   return (
     <div className={`grid w-full gap-3 ${columnsFor(participants.length)}`}>
       {participants.map((participant) => (
-        <ParticipantTile key={participant.identity} participant={participant} />
+        <RoomTile
+          key={participant.identity}
+          participant={participant}
+          pinned={participant.identity === pinnedId}
+          onTogglePin={() => onTogglePin(participant.identity)}
+        />
       ))}
     </div>
   );
