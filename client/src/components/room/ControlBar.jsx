@@ -1,5 +1,5 @@
-//Purpose: Room ki neeche wali control bar: mic, camera, Leave aur (sirf host ke liye) End meeting. Koi logic nahi, sirf buttons.
-import { Mic, MicOff, PhoneOff, Square, Video, VideoOff } from "lucide-react";
+//Purpose: Room ki neeche wali control bar: mic, camera, Settings, Leave aur (sirf host ke liye) End meeting. Koi logic nahi, sirf buttons.
+import { Mic, MicOff, PhoneOff, Settings, Square, Video, VideoOff } from "lucide-react";
 import Button from "../ui/Button.jsx";
 
 export default function ControlBar({
@@ -10,11 +10,12 @@ export default function ControlBar({
   ending,
   onToggleMic,
   onToggleCamera,
+  onOpenSettings,
   onLeave,
   onEnd,
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-sand bg-cream p-3">
+    <div className="flex shrink-0 flex-wrap items-center justify-center gap-2 rounded-2xl border border-sand bg-cream p-3">
       <Button
         variant={micOn ? "secondary" : "outline"}
         disabled={!canControl}
@@ -37,6 +38,16 @@ export default function ControlBar({
           <VideoOff size={18} className="text-terracotta" />
         )}
         <span className="hidden sm:inline">{cameraOn ? "Camera off" : "Camera on"}</span>
+      </Button>
+
+      <Button
+        variant="outline"
+        disabled={!canControl}
+        onClick={onOpenSettings}
+        aria-label="Device settings"
+      >
+        <Settings size={18} />
+        <span className="hidden sm:inline">Settings</span>
       </Button>
 
       <Button variant="danger" onClick={onLeave} aria-label="Leave meeting">

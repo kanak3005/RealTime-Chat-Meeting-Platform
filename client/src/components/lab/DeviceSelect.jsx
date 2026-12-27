@@ -1,4 +1,4 @@
-//Purpose: Camera ya mic chunne ka dropdown. Permission se pehle deviceId khali hota hai, to unhe filter kar dete hain aur sirf "System default" dikhta hai.
+//Purpose: Camera ya mic chunne ka dropdown. Permission se pehle deviceId khali hota hai, to unhe filter kar dete hain aur sirf "System default" dikhta hai. allowDefault={false} par "System default" tabhi dikhta hai jab koi device list mein ho hi na.
 export default function DeviceSelect({
   id,
   label,
@@ -7,8 +7,11 @@ export default function DeviceSelect({
   value,
   onChange,
   disabled,
+  allowDefault = true,
 }) {
   const options = devices.filter((device) => device.deviceId);
+  const showDefault = allowDefault || options.length === 0;
+
 
   return (
     <div>
@@ -22,7 +25,7 @@ export default function DeviceSelect({
         disabled={disabled}
         className="min-h-11 w-full rounded-xl border border-sand bg-white px-3 text-sm disabled:cursor-not-allowed disabled:opacity-60"
       >
-        <option value="">System default</option>
+        {showDefault && <option value="">System default</option>}
         {options.map((device, index) => (
           <option key={device.deviceId} value={device.deviceId}>
             {device.label || `${fallbackLabel} ${index + 1}`}

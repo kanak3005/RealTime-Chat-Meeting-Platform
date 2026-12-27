@@ -1,13 +1,16 @@
-// Purpose: Available cameras aur microphones ki list. devicechange event par apne aap refresh hoti hai. Permission milne se pehle browser label khali deta hai, isliye refresh() bhi return hota hai taaki permission ke baad dobara bulaya ja sake.
-// 1. Available cameras aur microphones ki list lana.
+// Purpose: Available cameras, microphones aur speakers ki list. devicechange event par apne aap refresh hoti hai. Permission milne se pehle browser label khali deta hai, isliye refresh() bhi return hota hai taaki permission ke baad dobara bulaya ja sake.
+// 1. Available cameras, microphones aur speakers ki list lana.
 // 2. Jab koi device connect/disconnect ho, list refresh karna.
 // 3. Permission milne ke baad device names/labels dobara load karne ke liye refresh() provide karna.
+
 
 
 import { useCallback, useEffect, useState } from "react";
 import { isMediaSupported } from "../utils/mediaErrors";
 
-const EMPTY = { audioInputs: [], videoInputs: [] };
+
+const EMPTY = { audioInputs: [], videoInputs: [], audioOutputs: [] };
+
 
 export default function useMediaDevices() {
   const [devices, setDevices] = useState(EMPTY);
@@ -19,11 +22,13 @@ export default function useMediaDevices() {
       setDevices({
         audioInputs: list.filter((device) => device.kind === "audioinput"),//Ye har device ko check karta hai aur sirf un devices ko naye array mein rakhta hai jinki kind value "audioinput" hai.
         videoInputs: list.filter((device) => device.kind === "videoinput"),//Is baar sirf un devices ko select karenge jinki kind "videoinput" hai.
+        audioOutputs: list.filter((device) => device.kind === "audiooutput"),//Speakers/headphones. Firefox aur Safari mein ye list khali ho sakti hai.
       });
     } catch {
       setDevices(EMPTY);
     }
   }, []);
+
 
   useEffect(() => {//Component load hone par devices fetch karna
     if (!isMediaSupported()) return undefined;
@@ -34,7 +39,8 @@ export default function useMediaDevices() {
     };
   }, [refresh]);
 
+
   return { devices, refresh };
-// devices	- Available cameras aur microphones ki list
-// refresh  -	Devices ki list manually dobara fetch karna
+// devices  - Available cameras, microphones aur speakers ki list
+// refresh  - Devices ki list manually dobara fetch karna
 }

@@ -1,8 +1,9 @@
-//Purpose: Poori app ka route map, ek hi jagah. GuestRoute login/register ko logged-in users se bachata hai, ProtectedRoute dashboard ko logged-out users se. Dono bina path wale layout routes hain, jo sirf <Outlet /> render karte hain. Landing, /system-check aur 404 sabke liye khule hain. lab/media, lab/loopback aur lab/room learning pages hain (Phase 4 aur 5.3).
+//Purpose: Poori app ka route map, ek hi jagah. GuestRoute login/register ko logged-in users se bachata hai, ProtectedRoute dashboard aur room ko logged-out users se. Ye sab bina path wale layout routes hain, jo sirf <Outlet /> render karte hain. Landing, /system-check aur 404 sabke liye khule hain. /room/:code full-screen RoomLayout mein hai (sidebar nahi). lab/media, lab/loopback aur lab/room learning pages hain (Phase 4 aur 5.3).
 import { Route, Routes } from "react-router-dom";
 import AuthLayout from "../layouts/AuthLayout.jsx";
 import DashboardLayout from "../layouts/DashboardLayout.jsx";
 import PublicLayout from "../layouts/PublicLayout.jsx";
+import RoomLayout from "../layouts/RoomLayout.jsx";
 import Dashboard from "../pages/Dashboard.jsx";
 import Landing from "../pages/Landing.jsx";
 import LoopbackDemo from "../pages/lab/LoopbackDemo.jsx";
@@ -30,6 +31,9 @@ export default function AppRoutes() {
         </Route>
       </Route>
       <Route element={<ProtectedRoute />}>
+        <Route element={<RoomLayout />}>
+          <Route path="/room/:code" element={<MeetingRoom />} />
+        </Route>
         <Route path="/dashboard" element={<DashboardLayout />}>
           <Route index element={<Dashboard />} />
           <Route path="meetings" element={<Meetings />} />
@@ -37,7 +41,6 @@ export default function AppRoutes() {
           <Route path="lab/media" element={<MediaTest />} />
           <Route path="lab/loopback" element={<LoopbackDemo />} />
           <Route path="lab/room" element={<RoomTest />} />
-          <Route path="room/:code" element={<MeetingRoom />} />
         </Route>
       </Route>
       <Route path="/system-check" element={<SystemCheck />} />

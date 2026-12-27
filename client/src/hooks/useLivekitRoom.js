@@ -1,6 +1,6 @@
-//Purpose: Poora LiveKit room lifecycle ek hook mein. connect({url, token}) Room banata hai, events sunta hai, mic aur camera publish karta hai. Status: idle | connecting | connected | reconnecting | disconnected | error. Room sirf connect() mein banta hai (render mein nahi), aur roomRef se check hota hai ki event purane room ka to nahi. Unmount par room disconnect hota hai.
+//Purpose: Poora LiveKit room lifecycle ek hook mein. connect({url, token, micOn, cameraOn, audioInputId, videoInputId, audioOutputId}) Room banata hai, events sunta hai, mic aur camera (pre-join ki choice ke hisaab se) publish karta hai. Status: idle | connecting | connected | reconnecting | disconnected | error. Room sirf connect() mein banta hai (render mein nahi), aur roomRef se check hota hai ki event purane room ka to nahi. switchDevice() live device badalta hai. Unmount par room disconnect hota hai.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Room, RoomEvent } from "livekit-client";
+import { ConnectionState, Room, RoomEvent } from "livekit-client";
 import {
   REFRESH_EVENTS,
   ROOM_OPTIONS,
@@ -8,8 +8,14 @@ import {
   toParticipantSnapshot,
   toStatus,
 } from "../utils/livekit";
+import { DEVICE_NAMES } from "../utils/devices";
+
 
 const LOG_LIMIT = 30;
+const NO_DEVICES = { audioinput: "", videoinput: "", audiooutput: "" };
+
+const captureOptions = (deviceId) => (deviceId ? { deviceId } : undefined);
+
 
 export default function useLivekitRoom() {
   const roomRef = useRef(null);
@@ -19,7 +25,9 @@ export default function useLivekitRoom() {
   const [error, setError] = useState("");
   const [mediaError, setMediaError] = useState("");
   const [disconnectInfo, setDisconnectInfo] = useState("");
+  const [activeDevices, setActiveDevices] = useState(NO_DEVICES);
   const [log, setLog] = useState([]);
+
 
   const addLog = useCallback((message) => {
     logId.current += 1;
@@ -27,14 +35,29 @@ export default function useLivekitRoom() {
     setLog((previous) => [...previous.slice(-(LOG_LIMIT - 1)), entry]);
   }, []);
 
+
   const syncParticipants = useCallback((room) => {
     const everyone = [room.localParticipant, ...room.remoteParticipants.values()];
     setParticipants(everyone.map(toParticipantSnapshot));
   }, []);
 
+
   const connect = useCallback(
-    async ({ url, token }) => {
-      if (roomRef.current) return;
+    async ({
+      url,
+      token,
+      micOn = true,
+      cameraOn = true,
+      audioInputId = "",
+      videoInputId = "",
+      audioOutputId = "",
+    }) => {
+      const existing = roomRef.current;
+      if (existing) {
+        if (existing.state !== ConnectionState.Disconnected) return;
+        roomRef.current = null;
+      }
+
 
       const room = new Room(ROOM_OPTIONS);
       roomRef.current = room;
@@ -42,6 +65,7 @@ export default function useLivekitRoom() {
       const onlyIfCurrent = (handler) => (...args) => {
         if (isCurrent()) handler(...args);
       };
+
 
       REFRESH_EVENTS.forEach((event) =>
         room.on(event, onlyIfCurrent(() => syncParticipants(room)))
@@ -74,11 +98,14 @@ export default function useLivekitRoom() {
         onlyIfCurrent((mediaIssue) => setMediaError(mediaIssue.message))
       );
 
+
       setError("");
       setMediaError("");
       setDisconnectInfo("");
+      setActiveDevices(NO_DEVICES);
       setLog([]);
       setStatus("connecting");
+
 
       try {
         await room.connect(url, token);
@@ -92,12 +119,15 @@ export default function useLivekitRoom() {
         return;
       }
 
+
       if (!isCurrent()) {
         room.disconnect();
         return;
       }
 
+
       syncParticipants(room);
+
 
       const publish = async (label, enable) => {
         try {
@@ -108,12 +138,31 @@ export default function useLivekitRoom() {
           }
         }
       };
-      await publish("Microphone", () => room.localParticipant.setMicrophoneEnabled(true));
-      await publish("Camera", () => room.localParticipant.setCameraEnabled(true));
-      if (isCurrent()) syncParticipants(room);
+      if (micOn) {
+        await publish("Microphone", () =>
+          room.localParticipant.setMicrophoneEnabled(true, captureOptions(audioInputId))
+        );
+      }
+      if (cameraOn) {
+        await publish("Camera", () =>
+          room.localParticipant.setCameraEnabled(true, captureOptions(videoInputId))
+        );
+      }
+      if (audioOutputId) {
+        await publish("Speaker", () => room.switchActiveDevice("audiooutput", audioOutputId));
+      }
+      if (isCurrent()) {
+        setActiveDevices({
+          audioinput: audioInputId,
+          videoinput: videoInputId,
+          audiooutput: audioOutputId,
+        });
+        syncParticipants(room);
+      }
     },
     [addLog, syncParticipants]
   );
+
 
   const disconnect = useCallback(async () => {
     const room = roomRef.current;
@@ -123,8 +172,10 @@ export default function useLivekitRoom() {
     setError("");
     setMediaError("");
     setDisconnectInfo("");
+    setActiveDevices(NO_DEVICES);
     if (room) await room.disconnect();
   }, []);
+
 
   const toggle = useCallback(
     async (kind) => {
@@ -146,6 +197,32 @@ export default function useLivekitRoom() {
     [syncParticipants]
   );
 
+
+  const switchDevice = useCallback(
+    async (kind, deviceId) => {
+      const room = roomRef.current;
+      if (!room || !deviceId) return;
+      const name = DEVICE_NAMES[kind] || "device";
+      try {
+        const switched = await room.switchActiveDevice(kind, deviceId);
+        if (roomRef.current !== room) return;
+        if (switched === false) {
+          setMediaError(`Could not switch the ${name}`);
+          return;
+        }
+        setActiveDevices((previous) => ({ ...previous, [kind]: deviceId }));
+        setMediaError("");
+        syncParticipants(room);
+      } catch (switchError) {
+        if (roomRef.current === room) {
+          setMediaError(switchError.message || `Could not switch the ${name}`);
+        }
+      }
+    },
+    [syncParticipants]
+  );
+
+
   useEffect(
     () => () => {
       const room = roomRef.current;
@@ -155,15 +232,18 @@ export default function useLivekitRoom() {
     []
   );
 
+
   return {
     status,
     participants,
     error,
     mediaError,
     disconnectInfo,
+    activeDevices,
     log,
     connect,
     disconnect,
     toggle,
+    switchDevice,
   };
 }

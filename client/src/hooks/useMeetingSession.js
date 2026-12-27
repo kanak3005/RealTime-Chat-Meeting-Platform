@@ -1,4 +1,4 @@
-//Purpose: Meeting room ka poora flow ek jagah: join (seat lo) -> LiveKit token lo -> room se connect. Leave, End aur retry bhi yahin. Page sirf UI dikhata hai.
+//Purpose: Meeting room ka poora flow ek jagah: join (seat lo) -> LiveKit token lo -> room se connect (pre-join ki choices ke saath). Leave, End aur retry bhi yahin. Page sirf UI dikhata hai.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { meetingsApi } from "../api/meetings.api";
 import useAuth from "./useAuth";
@@ -7,7 +7,7 @@ import useLivekitRoom from "./useLivekitRoom";
 const textOf = (value) =>
   typeof value === "string" ? value : value?.message || "";
 
-export default function useMeetingSession(code) {
+export default function useMeetingSession(code, prefs) {
   const { user } = useAuth();
   const room = useLivekitRoom();
   const roomRef = useRef(room);
@@ -33,7 +33,7 @@ export default function useMeetingSession(code) {
         const access = await meetingsApi.getRoomAccess(joined.id);
         if (cancelled) return;
         setMeeting(joined);
-        await roomRef.current.connect({ url: access.url, token: access.token });
+        await roomRef.current.connect({ url: access.url, token: access.token, ...prefs });
         if (!cancelled) setPhase("in-room");
       } catch (err) {
         if (cancelled) return;
@@ -46,7 +46,7 @@ export default function useMeetingSession(code) {
     return () => {
       cancelled = true;
     };
-  }, [code, attempt]);
+  }, [code, prefs, attempt]);
 
   const retry = useCallback(() => {
     setPhase("joining");
