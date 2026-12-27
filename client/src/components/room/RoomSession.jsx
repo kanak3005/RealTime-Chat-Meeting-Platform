@@ -1,4 +1,4 @@
-//Purpose: Join ke baad ki saari screens (joining, failed, disconnected, aur asli room). Flow useMeetingSession chalata hai; yahan sirf decide hota hai ki kaunsi screen dikhani hai.
+//Purpose: Join ke baad ki saari screens (joining, failed, disconnected, aur asli room). Flow useMeetingSession chalata hai; yahan sirf decide hota hai ki kaunsi screen dikhani hai. Disconnect ka kaaran (ended, duplicate, removed, other) alag card aur alag buttons deta hai.
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Button from "../ui/Button.jsx";
@@ -9,6 +9,24 @@ import RoomHeader from "./RoomHeader.jsx";
 import RoomMessage from "./RoomMessage.jsx";
 import RoomView from "./RoomView.jsx";
 import useMeetingSession from "../../hooks/useMeetingSession.js";
+
+const END_CARDS = {
+  ended: {
+    title: "The meeting has ended",
+    text: "The host ended this meeting for everyone.",
+    canRejoin: false,
+  },
+  duplicate: {
+    title: "You joined from another tab or device",
+    text: "This session was closed because your account entered the same meeting somewhere else.",
+    canRejoin: true,
+  },
+  removed: {
+    title: "You were removed from the meeting",
+    text: "The host removed you from this meeting.",
+    canRejoin: false,
+  },
+};
 
 export default function RoomSession({ code, prefs }) {
   const navigate = useNavigate();
@@ -65,6 +83,15 @@ export default function RoomSession({ code, prefs }) {
   }
 
   if (room.status === "disconnected") {
+    const card = END_CARDS[room.disconnectKind];
+    if (card) {
+      return (
+        <RoomMessage title={card.title} text={card.text}>
+          {card.canRejoin && <Button onClick={session.retry}>Rejoin</Button>}
+          {backButton}
+        </RoomMessage>
+      );
+    }
     return (
       <RoomMessage
         title="You were disconnected"
@@ -89,6 +116,11 @@ export default function RoomSession({ code, prefs }) {
         count={room.participants.length}
       />
 
+      {room.status === "reconnecting" && (
+        <p role="status" className="rounded-xl bg-marigold/20 px-4 py-2 text-sm text-charcoal">
+          Connection lost. Trying to reconnect...
+        </p>
+      )}
       {session.mediaMessage && (
         <p role="alert" className="rounded-xl bg-marigold/20 px-4 py-2 text-sm text-charcoal">
           {session.mediaMessage}

@@ -1,4 +1,4 @@
-//Purpose: Poora LiveKit room lifecycle ek hook mein. connect({url, token, micOn, cameraOn, audioInputId, videoInputId, audioOutputId}) Room banata hai, events sunta hai, mic aur camera (pre-join ki choice ke hisaab se) publish karta hai. Status: idle | connecting | connected | reconnecting | disconnected | error. Room sirf connect() mein banta hai (render mein nahi), aur roomRef se check hota hai ki event purane room ka to nahi. switchDevice() live device badalta hai. Unmount par room disconnect hota hai.
+//Purpose: Poori LiveKit room lifecycle ek hook mein. connect({url, token, micOn, cameraOn, audioInputId, videoInputId, audioOutputId}) Room banata hai, events sunta hai, mic aur camera (pre-join ki choice ke hisaab se) publish karta hai. Status: idle | connecting | connected | reconnecting | disconnected | error. Room sirf connect() mein banta hai (render mein nahi), aur roomRef se check hota hai ki event purane room ka to nahi. switchDevice() live device badalta hai. disconnectKind batata hai ki room kyun chhoota (ended | duplicate | removed | other). Unmount par room disconnect hota hai.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ConnectionState, Room, RoomEvent } from "livekit-client";
 import {
@@ -9,6 +9,7 @@ import {
   toStatus,
 } from "../utils/livekit";
 import { DEVICE_NAMES } from "../utils/devices";
+import { classifyDisconnect } from "../utils/disconnect";
 
 
 const LOG_LIMIT = 30;
@@ -25,6 +26,7 @@ export default function useLivekitRoom() {
   const [error, setError] = useState("");
   const [mediaError, setMediaError] = useState("");
   const [disconnectInfo, setDisconnectInfo] = useState("");
+  const [disconnectKind, setDisconnectKind] = useState("");
   const [activeDevices, setActiveDevices] = useState(NO_DEVICES);
   const [log, setLog] = useState([]);
 
@@ -90,6 +92,7 @@ export default function useLivekitRoom() {
         onlyIfCurrent((reason) => {
           const message = describeDisconnectReason(reason);
           setDisconnectInfo(message);
+          setDisconnectKind(classifyDisconnect(reason));
           addLog(message);
         })
       );
@@ -102,6 +105,7 @@ export default function useLivekitRoom() {
       setError("");
       setMediaError("");
       setDisconnectInfo("");
+      setDisconnectKind("");
       setActiveDevices(NO_DEVICES);
       setLog([]);
       setStatus("connecting");
@@ -172,6 +176,7 @@ export default function useLivekitRoom() {
     setError("");
     setMediaError("");
     setDisconnectInfo("");
+    setDisconnectKind("");
     setActiveDevices(NO_DEVICES);
     if (room) await room.disconnect();
   }, []);
@@ -239,6 +244,7 @@ export default function useLivekitRoom() {
     error,
     mediaError,
     disconnectInfo,
+    disconnectKind,
     activeDevices,
     log,
     connect,
