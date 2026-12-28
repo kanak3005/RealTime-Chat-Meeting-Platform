@@ -1,16 +1,14 @@
 //Purpose: Meetings ki poori list.
 //  Ye chaar state sambhalta hai: loading (spinner), 
 // error (message), empty (friendly block) aur data (cards ka grid). 
-// Code copy karna aur "room later phase mein aayega" wala toast bhi yahin hai. Phase 3 mein sirf handleOpen badlega, 
-// jo meeting room par navigate karega.
-
+// Code copy karna aur card ka Open/Join button yahin hai: Open dabane par /room/<code> (pre-join screen) khulta hai. Ended meeting par navigate nahi hota, sirf toast aata hai.
 import { AlertCircle, Video } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import useToast from "../../hooks/useToast.js";
 import { copyToClipboard } from "../../utils/clipboard";
 import EmptyState from "../ui/EmptyState.jsx";
 import Loader from "../ui/Loader.jsx";
 import MeetingCard from "./MeetingCard.jsx";
-
 export default function MeetingGrid({
   meetings,
   loading,
@@ -20,7 +18,7 @@ export default function MeetingGrid({
   emptyAction,
 }) {
   const toast = useToast();
-
+  const navigate = useNavigate();
   const handleCopy = async (meeting) => {
     const copied = await copyToClipboard(meeting.meetingCode);
     if (copied) {
@@ -29,13 +27,14 @@ export default function MeetingGrid({
       toast.error("Could not copy. Please copy the code manually.");
     }
   };
-
-  const handleOpen = () => {
-    toast.info("The meeting room arrives in a later phase");
+  const handleOpen = (meeting) => {
+    if (meeting.status === "ended") {
+      toast.info("This meeting has ended");
+      return;
+    }
+    navigate(`/room/${meeting.meetingCode}`);
   };
-
   if (loading) return <Loader label="Loading meetings..." />;
-
   if (error) {
     return (
       <EmptyState
@@ -45,7 +44,6 @@ export default function MeetingGrid({
       />
     );
   }
-
   if (!meetings.length) {
     return (
       <EmptyState
@@ -56,14 +54,13 @@ export default function MeetingGrid({
       />
     );
   }
-
   return (
     <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {meetings.map((meeting) => (
         <li key={meeting.id} className="flex">
           <MeetingCard
             meeting={meeting}
-            onOpen={handleOpen}
+            onOpen={() => handleOpen(meeting)}
             onCopy={handleCopy}
           />
         </li>

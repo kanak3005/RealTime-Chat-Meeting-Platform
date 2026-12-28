@@ -1,53 +1,35 @@
-//Purpose: "Join with code" popup. Pehle code ka format check (abc-defg-hij, abcdefghij type karo to dashes khud lagte hain), phir asli join call. Server ke errors (404, ended, full, host ne start nahi kiya) input ke neeche inline dikhte hain. Success par onJoined se parent list refresh kar sakta hai. Video room Phase 5/6 mein aayega.
+//Purpose: "Join with code" popup. Code ka format check karta hai (abc-defg-hij; abcdefghij type karo to dashes khud lagte hain; poora invite link paste karo to code nikal leta hai), phir /room/<code> (pre-join screen) par bhej deta hai. Seat yahan nahi leti; wo pre-join ke "Join now" par hoti hai, aur server ke errors (404, ended, full, host ne start nahi kiya) wahin "Couldn't join" card par dikhte hain.
 import { useState } from "react";
-import { meetingsApi } from "../../api/meetings.api";
-import useToast from "../../hooks/useToast.js";
+import { useNavigate } from "react-router-dom";
 import {
+  extractMeetingCode,
   isValidMeetingCode,
-  normalizeMeetingCode,
 } from "../../utils/meetingCode";
 import Button from "../ui/Button.jsx";
 import Input from "../ui/Input.jsx";
 import Modal from "../ui/Modal.jsx";
-
-function JoinMeetingForm({ onClose, onJoined }) {
-  const toast = useToast();
+function JoinMeetingForm({ onClose }) {
+  const navigate = useNavigate();
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-
   const handleChange = (event) => {
     setCode(event.target.value);
     setError("");
   };
-
-  const handleSubmit = async (event) => {
+  const handleSubmit = (event) => {
     event.preventDefault();
     if (!code.trim()) {
       setError("Meeting code is required");
       return;
     }
-    const normalized = normalizeMeetingCode(code);
+    const normalized = extractMeetingCode(code);
     if (!isValidMeetingCode(normalized)) {
       setError("Enter a code like abc-defg-hij");
       return;
     }
-
-    setSubmitting(true);
-    setError("");
-    try {
-      const meeting = await meetingsApi.join(normalized);
-      onJoined?.(meeting);
-      onClose();
-      toast.success(
-        `You joined "${meeting.title}". The video room arrives in a later phase.`
-      );
-    } catch (err) {
-      setError(err.message);
-      setSubmitting(false);
-    }
+    onClose();
+    navigate(`/room/${normalized}`);
   };
-
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
       <Input
@@ -56,7 +38,7 @@ function JoinMeetingForm({ onClose, onJoined }) {
         value={code}
         onChange={handleChange}
         error={error}
-        hint="Format: abc-defg-hij"
+        hint="Format: abc-defg-hij, or paste the invite link"
         placeholder="abc-defg-hij"
         autoComplete="off"
         autoCapitalize="none"
@@ -67,15 +49,14 @@ function JoinMeetingForm({ onClose, onJoined }) {
         <Button variant="ghost" onClick={onClose}>
           Cancel
         </Button>
-        <Button type="submit" variant="secondary" loading={submitting}>
-          Join meeting
+        <Button type="submit" variant="secondary">
+          Continue
         </Button>
       </div>
     </form>
   );
 }
-
-export default function JoinMeetingModal({ open, onClose, onJoined }) {
+export default function JoinMeetingModal({ open, onClose }) {
   return (
     <Modal
       open={open}
@@ -83,7 +64,7 @@ export default function JoinMeetingModal({ open, onClose, onJoined }) {
       title="Join with a code"
       description="Enter the meeting code someone shared with you."
     >
-      <JoinMeetingForm onClose={onClose} onJoined={onJoined} />
+      <JoinMeetingForm onClose={onClose} />
     </Modal>
   );
 }
