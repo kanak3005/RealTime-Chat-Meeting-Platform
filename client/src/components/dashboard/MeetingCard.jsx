@@ -1,7 +1,8 @@
 //Purpose: Ek meeting ka card. Status badge
 //  (Live / Scheduled / Ended), meeting code ke saath copy button,
 //  title, time, participants ke avatars aur ek action button. Ye sirf dikhata hai.
-//  Click par kya hoga, ye onOpen aur onCopy se MeetingGrid tay karta hai.
+//  Live par "Join now", scheduled par "Start" (scheduled meeting hamesha host ki apni hoti hai),
+//  ended par koi button nahi. Click par kya hoga, ye onOpen aur onCopy se MeetingGrid tay karta hai.
 
 import { Clock, Copy } from "lucide-react";
 import { cn } from "../../utils/cn";
@@ -27,14 +28,14 @@ const STATUS = {
     label: "Scheduled",
     badge: "bg-marigold/25 text-charcoal",
     dot: "bg-marigold",
-    action: "Open",
+    action: "Start",
     variant: "outline",
   },
   ended: {
     label: "Ended",
     badge: "bg-sand text-charcoal/80",
     dot: "bg-charcoal/40",
-    action: "View details",
+    action: null,
     variant: "outline",
   },
 };
@@ -120,13 +121,15 @@ export default function MeetingCard({ meeting, onOpen, onCopy }) {
 
       <div className="mt-4 flex flex-1 flex-wrap items-end justify-between gap-3">
         <Participants participants={meeting.participants} />
-        <Button
-          size="sm"
-          variant={status.variant}
-          onClick={() => onOpen(meeting)}
-        >
-          {status.action}
-        </Button>
+        {status.action && (
+          <Button
+            size="sm"
+            variant={status.variant}
+            onClick={() => onOpen(meeting)}
+          >
+            {status.action}
+          </Button>
+        )}
       </div>
     </article>
   );

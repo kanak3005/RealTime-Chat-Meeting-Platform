@@ -1,9 +1,12 @@
 //Purpose: "New meeting" popup. Title zaroori hai, aur schedule time optional.
-//  Time khali ho to meeting abhi live ho jati hai, bhara ho to scheduled banti hai. 
-// Validation utils/validation.js se aati hai. Server error modal ke andar inline dikhta hai,
+//  Time khali ho to meeting abhi live ho jati hai aur seedha /room/<code> (pre-join) khulta hai,
+//  bhara ho to scheduled banti hai aur dashboard par hi rehta hai.
+//  Validation utils/validation.js se aati hai. Server error modal ke andar inline dikhta hai,
 //  kyunki toast modal ke peeche chhup jata. Success par modal band hota hai aur uske baad toast aata hai.
 
+
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { meetingsApi } from "../../api/meetings.api";
 import useToast from "../../hooks/useToast.js";
 import { splitApiError } from "../../utils/apiErrors";
@@ -13,7 +16,6 @@ import Input from "../ui/Input.jsx";
 import Modal from "../ui/Modal.jsx";
 
 const FIELDS = ["title", "scheduledAt"];
-
 function validate({ title, scheduledAt }) {
   const errors = {};
   const titleError = validateMeetingTitle(title);
@@ -26,6 +28,7 @@ function validate({ title, scheduledAt }) {
 
 function CreateMeetingForm({ onClose, onCreated }) {
   const toast = useToast();
+  const navigate = useNavigate();
   const [values, setValues] = useState({ title: "", scheduledAt: "" });
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState("");
@@ -45,6 +48,7 @@ function CreateMeetingForm({ onClose, onCreated }) {
 
     setSubmitting(true);
     setSubmitError("");
+
     try {
       const meeting = await meetingsApi.create({
         title: values.title,
@@ -54,11 +58,13 @@ function CreateMeetingForm({ onClose, onCreated }) {
       });
       onCreated?.(meeting);
       onClose();
-      toast.success(
-        meeting.status === "live"
-          ? `Meeting created. Code: ${meeting.meetingCode}`
-          : "Meeting scheduled"
-      );
+
+      if (meeting.status === "live") {
+        toast.success(`Meeting created. Code: ${meeting.meetingCode}`);
+        navigate(`/room/${meeting.meetingCode}`);
+      } else {
+        toast.success("Meeting scheduled");
+      }
     } catch (error) {
       const { fieldErrors, formError } = splitApiError(error, FIELDS);
       setErrors(fieldErrors);
@@ -89,6 +95,7 @@ function CreateMeetingForm({ onClose, onCreated }) {
         error={errors.scheduledAt}
         hint="Leave empty to start the meeting right now"
       />
+
       {submitError && (
         <p
           role="alert"
@@ -97,12 +104,13 @@ function CreateMeetingForm({ onClose, onCreated }) {
           {submitError}
         </p>
       )}
+
       <div className="flex justify-end gap-3 pt-2">
         <Button variant="ghost" onClick={onClose}>
           Cancel
         </Button>
         <Button type="submit" loading={submitting}>
-          {values.scheduledAt ? "Schedule meeting" : "Start meeting"}
+          {values.scheduledAt ? "Schedule meeting" : "Create and join"}
         </Button>
       </div>
     </form>
