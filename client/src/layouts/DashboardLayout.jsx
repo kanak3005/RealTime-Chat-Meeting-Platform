@@ -43,7 +43,6 @@ export default function DashboardLayout() {
       <JoinMeetingModal
         open={modal === "join"}
         onClose={closeModal}
-        onJoined={refresh}
       />
     </div>
   );
