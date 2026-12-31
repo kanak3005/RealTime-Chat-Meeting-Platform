@@ -1,4 +1,4 @@
-//Purpose: Logged-in pages ka frame. Upar Navbar, left mein Sidebar, beech mein page (<Outlet />), aur dono modals. Sab handlers useCallback mein hain aur context value useMemo mein, taaki kuch badalne par bacche pages bekaar mein re-render na ho. refreshKey yahin rehta hai: Create ya Join safal hone par refresh() usse badhata hai, aur dono lists (Dashboard, Meetings) dobara fetch karti hain. Login guard ProtectedRoute (AppRoutes mein) lagata hai, is file mein nahi.
+//Purpose: Logged-in pages ka frame. Upar Navbar, left mein Sidebar, beech mein page (<Outlet />), aur dono modals. Sab handlers useCallback mein hain aur context value useMemo mein, taaki kuch badalne par bacche pages bekaar mein re-render na ho. refreshKey yahin rehta hai: Create safal hone par refresh() usse badhata hai, aur dono lists (Dashboard, Meetings) dobara fetch karti hain. Join modal sirf /room/<code> par bhejta hai, to usse refresh ki zaroorat nahi. Login guard ProtectedRoute (AppRoutes mein) lagata hai, is file mein nahi.
 import { useCallback, useMemo, useState } from "react";
 import { Outlet } from "react-router-dom";
 import CreateMeetingModal from "../components/dashboard/CreateMeetingModal.jsx";
@@ -40,10 +40,7 @@ export default function DashboardLayout() {
         onClose={closeModal}
         onCreated={refresh}
       />
-      <JoinMeetingModal
-        open={modal === "join"}
-        onClose={closeModal}
-      />
+      <JoinMeetingModal open={modal === "join"} onClose={closeModal} />
     </div>
   );
 }
