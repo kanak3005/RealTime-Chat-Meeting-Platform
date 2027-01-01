@@ -1,0 +1,1 @@
+export const meetingRoom = (meetingId) => `meeting:${meetingId}`;

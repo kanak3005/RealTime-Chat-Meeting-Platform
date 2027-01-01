@@ -1,6 +1,6 @@
 import ApiError from "../utils/ApiError.js";
 
-const OBJECT_ID_REGEX = /^[a-f\d]{24}$/i;
+export const OBJECT_ID_REGEX = /^[a-f\d]{24}$/i;
 
 const isBlank = (value) => value === undefined || value === null || value === "";
 
@@ -17,7 +17,6 @@ export const validateCreateMeeting = (req, _res, next) => {
   if (!isBlank(title) && typeof title !== "string") {
     errors.push({ field: "title", message: "Title must be text" });
   }
-
   if (!isBlank(scheduledAt) && typeof scheduledAt !== "string") {
     errors.push({ field: "scheduledAt", message: "Scheduled time must be an ISO date string" });
   }
@@ -32,7 +31,6 @@ export const validateJoinMeeting = (req, _res, next) => {
   if (typeof code !== "string" || code.trim() === "") {
     rejectIfAny([{ field: "code", message: "Meeting code is required" }]);
   }
-
   next();
 };
 
@@ -40,6 +38,14 @@ export const validateMeetingId = (req, _res, next) => {
   if (!OBJECT_ID_REGEX.test(req.params.id)) {
     throw ApiError.badRequest("Invalid meeting id");
   }
-
   next();
+};
+
+export const parseSocketMeetingId = (payload) => {
+  const meetingId = payload?.meetingId;
+
+  if (typeof meetingId !== "string" || !OBJECT_ID_REGEX.test(meetingId)) {
+    throw ApiError.badRequest("Invalid meeting id");
+  }
+  return meetingId;
 };
